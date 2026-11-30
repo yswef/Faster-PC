@@ -1,8 +1,10 @@
 """
 نافذة تسجيل الدخول.
 
-- تظهر بعد إكمال الإعداد الأولي (المعالج ينشئ الحساب).
-- حماية من التخمين: 5 محاولات خاطئة → قفل مؤقت متزايد.
+- يُنشأ حساب المدير الافتراضي تلقائيًا عند تشغيل البرنامج
+  (`launch_app` → `AuthManager.ensure_default_admin`)، ويمكن إنشاء حسابات إضافية من زر
+  "إنشاء حساب جديد" في هذه النافذة.
+- حماية من التخمين: 5 محاولات خاطئة → قفل مؤقت 30 ثانية.
 - تتذكر آخر مستخدم مسجّل لتسهيل الدخول.
 """
 
@@ -41,6 +43,7 @@ class LoginWindow(QDialog):
         self.authenticated_user: dict | None = None
         self._attempts = 0
         self._locked = False
+        self._lock_timer: QTimer | None = None
 
         self.setWindowTitle(f"{APP_NAME} {APP_VERSION} — تسجيل الدخول")
         self.setMinimumWidth(380)
@@ -124,11 +127,15 @@ class LoginWindow(QDialog):
         self.submit_btn.setEnabled(False)
         self.password_input.setEnabled(False)
         remaining = LOCK_SECONDS
+        logger.warning("Login temporarily locked after %s failed attempts.", MAX_ATTEMPTS)
 
         def _tick():
             nonlocal remaining
             remaining -= 1
             if remaining <= 0:
+                # إيقاف المؤقت نهائيًا؛ وإلا استمر بالعمل كل ثانية ومحا أي رسالة خطأ
+                # جديدة يعرضها النموذج بعد انتهاء فترة القفل.
+                self._lock_timer.stop()
                 self._locked = False
                 self._attempts = 0
                 self.submit_btn.setEnabled(True)
@@ -137,9 +144,9 @@ class LoginWindow(QDialog):
                 return
             self.error_label.setText(f"محاولات كثيرة خاطئة. أعد المحاولة بعد {remaining} ثانية.")
 
-        timer = QTimer(self)
-        timer.timeout.connect(_tick)
-        timer.start(1000)
+        self._lock_timer = QTimer(self)
+        self._lock_timer.timeout.connect(_tick)
+        self._lock_timer.start(1000)
         self.error_label.setText(f"محاولات كثيرة خاطئة. أعد المحاولة بعد {remaining} ثانية.")
 
     def handle_register(self) -> None:
@@ -193,12 +200,6 @@ class LoginWindow(QDialog):
         buttons.accepted.connect(_create)
         v.addWidget(buttons)
         dlg.exec()
-        logger.warning("Login temporarily locked after %s failed attempts.", MAX_ATTEMPTS)
 
 
-def first_run_wizard_required(settings) -> bool:
-    """هل يحتاج البرنامج معالج إعداد أولي؟"""
-    return not bool(settings.get("setup_completed")) or not (settings.get("users") or [])
-
-
-__all__ = ["LoginWindow", "first_run_wizard_required", "AuthError"]
+__all__ = ["LoginWindow", "AuthError"]
