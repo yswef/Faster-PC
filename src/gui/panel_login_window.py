@@ -47,6 +47,7 @@ class PanelLoginWindow(QDialog):
         super().__init__(parent)
         self.service = service
         self.authenticated_user: dict | None = None
+        self.offline_mode: bool = False
         self._register_mode = False
         self._busy = False
         self.tasks = TaskManager(self)
@@ -126,6 +127,10 @@ class PanelLoginWindow(QDialog):
         self.mode_btn = QPushButton("إنشاء حساب جديد")
         self.mode_btn.clicked.connect(self.toggle_mode)
         row.addWidget(self.mode_btn)
+        self.offline_btn = QPushButton("متابعة بدون نت")
+        self.offline_btn.setToolTip("تشغيل التطبيق محليًا بدون إنترنت؛ ستتم المزامنة لاحقًا عند توفر الاتصال.")
+        self.offline_btn.clicked.connect(self.continue_offline)
+        row.addWidget(self.offline_btn)
         cancel_btn = QPushButton("خروج")
         cancel_btn.clicked.connect(self.reject)
         row.addWidget(cancel_btn)
@@ -256,6 +261,22 @@ class PanelLoginWindow(QDialog):
     def _restore_failed(self, message: str) -> None:
         self._set_busy(False)
         logger.info("Session restore skipped: %s", message)
+
+    def continue_offline(self) -> None:
+        """الدخول في وضع الأوفلاين بدون نت أو بدون اتصال بلوحة الأم."""
+        self.offline_mode = True
+        saved = dict(self.service.store.user or {})
+        if saved:
+            saved["offline"] = True
+            self.authenticated_user = saved
+        else:
+            self.authenticated_user = {
+                "email": "offline@local",
+                "name": "مستخدم محلي",
+                "is_admin": False,
+                "offline": True,
+            }
+        self.accept()
 
     def closeEvent(self, event) -> None:  # noqa: N802
         if self._busy:

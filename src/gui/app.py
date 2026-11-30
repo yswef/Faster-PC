@@ -178,7 +178,8 @@ def launch_app(argv: list[str] | None = None) -> int:
             window.show()
             start_minimized = False
             telemetry_timer.start()
-            _check_updates_async(ctx, window)
+            if not login.offline_mode:
+                _check_updates_async(ctx, window)
             app.exec()
 
             if not window.logged_out:

@@ -405,3 +405,14 @@ def test_admin_and_other_apps_tabs_build_without_network(qapp, ctx, tmp_path):
     assert "1 سجلًا" in admin.status_label.text()
     other.close()
     admin.close()
+
+
+def test_login_window_allows_offline_mode(ctx):
+    from src.gui.panel_login_window import PanelLoginWindow
+
+    win = PanelLoginWindow(ctx.panel)
+    win.continue_offline()
+    assert win.offline_mode is True
+    assert win.authenticated_user is not None
+    assert win.authenticated_user["offline"] is True
+    win.close()
