@@ -36,7 +36,25 @@ jobs:
       - name: Lint (ruff)
         run: ruff check .
 
+      # مخرجات pytest تُحفظ في ملف حتى تُنشر في ملخص الخطوة التالية (حتى عند الفشل)
       - name: Tests (pytest, headless)
         env:
           QT_QPA_PLATFORM: offscreen
-        run: pytest -q
+        run: pytest -ra --tb=short --durations=15 2>&1 | tee pytest-output.txt
+
+      # نشر تقرير الاختبارات في ملخص الوظيفة (Job Summary) ليكون مقروءًا عبر الواجهة وAPI
+      # حتى عندما لا تكون سجلات الخام متاحة.
+      - name: Publish test report to step summary
+        if: always()
+        run: |
+          {
+            echo "### pytest report (Python ${{ matrix.python-version }})"
+            echo
+            echo '```'
+            if [ -f pytest-output.txt ]; then
+              head -c 200000 pytest-output.txt
+            else
+              echo "(pytest did not produce output)"
+            fi
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
