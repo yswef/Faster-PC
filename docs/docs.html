@@ -93,13 +93,13 @@
     <p data-ar="تطبيق سطح مكتب لويندوز يجمع صيانة الجهاز وتسريعه في مكان واحد: تنظيف آمن، إدارة عمليات وخدمات وبرامج بدء تشغيل، تحسينات أداء حقيقية قابلة للتراجع، إصلاح ملفات النظام، ومراقبة مباشرة للأداء والأعطال — بواجهة عربية، وتشغيل صامت بدون أي نوافذ أوامر."
        data-en="A Windows desktop app that bundles PC maintenance and speed-up in one place: safe cleaning, process/service/startup management, real reversible performance tweaks, system-file repair, and live performance & crash monitoring — with a silent, window-free operation."></p>
 
-    <h3 data-ar="أول تشغيل: معالج الإعداد" data-en="First launch: the setup wizard"></h3>
-    <p data-ar="عند أول تشغيل يظهر معالج من 6 خطوات: ترحيب، إنشاء حساب المدير، اختيار البرامج التي لا تريد إغلاقها أبدًا، خيارات التثبيت (اختصار سطح المكتب، قائمة ابدأ، التشغيل مع ويندوز، استثناءات Defender، الوضع التجريبي)، إعداد المراقبة والتنبيهات، ثم ملخص نتائج التثبيت. كل خطوة قابلة للتغيير لاحقًا من الإعدادات."
-       data-en="On first launch a 6-step wizard appears: welcome, admin account, choosing apps you never want closed, install options (desktop shortcut, Start Menu, run with Windows, Defender exclusions, test mode), monitoring & alert preferences, then a results summary. Everything can be changed later in Settings."></p>
+    <h3 data-ar="أول تشغيل: الدخول" data-en="First launch: signing in"></h3>
+    <p data-ar="عند أول تشغيل يُنشأ حساب مدير افتراضي تلقائيًا (yswef / yswef1234) وتظهر شاشة الدخول مباشرة، ويمكن إنشاء حسابات جديدة من زر 'إنشاء حساب جديد'. خيارات التثبيت (اختصار سطح المكتب، قائمة ابدأ، التشغيل مع ويندوز، استثناءات Defender، الوضع التجريبي) كلها متاحة من الإعدادات، أو تُثبّت برمجيًا عبر المثبّت Faster-PC-Setup.exe المرفق مع كل إصدار."
+       data-en="On first launch a default admin account (yswef / yswef1234) is created automatically and the sign-in screen appears; new accounts can be created from the sign-in screen. Installation options (desktop shortcut, Start Menu, run with Windows, Defender exclusions, test mode) all live in Settings, or you can install with the Faster-PC-Setup.exe installer shipped with every release."></p>
 
     <h3 data-ar="الحسابات" data-en="Accounts"></h3>
-    <p data-ar="يُنشأ حساب المدير في المعالج. المدير يقدر يضيف أو يحذف مستخدمين من تبويب 'المستخدمون'. كلمات المرور تُخزَّن محليًا بـ PBKDF2-HMAC-SHA256 (260 ألف تكرار + salt لكل مستخدم)، ولا تُرسل لأي مكان. بعد 5 محاولات دخول خاطئة يُقفل النموذج مؤقتًا."
-       data-en="The admin account is created in the wizard. Admins can add/remove users from the Users tab. Passwords are stored locally with PBKDF2-HMAC-SHA256 (260k iterations + per-user salt) and never transmitted. Five failed sign-ins lock the form temporarily."></p>
+    <p data-ar="يُنشأ حساب المدير الافتراضي تلقائيًا عند أول تشغيل. المدير يقدر يضيف أو يحذف مستخدمين من تبويب 'المستخدمون'. كلمات المرور تُخزَّن محليًا بـ PBKDF2-HMAC-SHA256 (260 ألف تكرار + salt لكل مستخدم)، ولا تُرسل لأي مكان. بعد 5 محاولات دخول خاطئة يُقفل النموذج مؤقتًا."
+       data-en="The default admin account is created automatically on first launch. Admins can add/remove users from the Users tab. Passwords are stored locally with PBKDF2-HMAC-SHA256 (260k iterations + per-user salt) and never transmitted. Five failed sign-ins lock the form temporarily."></p>
 
     <h3 data-ar="لوحة الأداء" data-en="Performance dashboard"></h3>
     <ul>
@@ -179,8 +179,8 @@
     </ul>
 
     <h3 data-ar="الوضع التجريبي" data-en="Test Mode"></h3>
-    <p data-ar="عند تفعيله من الإعدادات (أو من معالج الإعداد)، كل عملية تُسجَّل بس 'كان سيتم...' بدون أي تعديل حقيقي — مثالي لتجربة البرنامج أولًا بأمان."
-       data-en="When enabled (in Settings or during setup), every action is logged as 'would do...' without any real change — perfect for safely trying the app first."></p>
+    <p data-ar="عند تفعيله من الإعدادات، كل عملية تُسجَّل بس 'كان سيتم...' بدون أي تعديل حقيقي — مثالي لتجربة البرنامج أولًا بأمان."
+       data-en="When enabled in Settings, every action is logged as 'would do...' without any real change — perfect for safely trying the app first."></p>
 
     <h3 data-ar="شريط المهام والتشغيل التلقائي" data-en="Tray & auto-start"></h3>
     <ul>
@@ -274,6 +274,7 @@ QT_QPA_PLATFORM=offscreen python tools/ui_preview.py   # tab screenshots</pre>
 
     <h3 data-ar="البناء والنشر" data-en="Build & release"></h3>
     <pre>pyinstaller --noconfirm --clean faster_pc.spec   # -> dist/FasterPC.exe
+iscc packaging\installer.iss                        # -> dist/Faster-PC-Setup.exe (Inno Setup 6)
 packaging/install.vbs                            # تثبيت صامت تمامًا (بدون نوافذ)
 packaging/install.bat                            # تثبيت مع رسائل تقدم
 packaging/uninstall.vbs                          # إلغاء تثبيت صامت</pre>
