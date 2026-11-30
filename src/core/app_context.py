@@ -1,3 +1,7 @@
+# ============================================================
+#  © Yousef Alhamzy (يوسف الحمزي) — Faster-PC — Mother Panel integration
+#  file: src/core/app_context.py  |  app_id (boards.id): 13
+# ============================================================
 """
 سياق التطبيق (AppContext) — نقطة تجميع واحدة لكل خدمات البرنامج.
 
@@ -21,6 +25,7 @@ from src.core.notifications import NotificationCenter
 from src.core.optimizer import SystemOptimizer
 from src.core.repair import SystemRepair
 from src.core.tweaks import PerformanceTweaks
+from src.panel.service import PanelService
 from src.utils.auth import AuthManager
 from src.utils.paths import journal_path
 from src.utils.winapi import is_admin
@@ -46,7 +51,9 @@ class AppContext:
         self.monitor = PerformanceMonitor(self.settings)
         self.health = HealthMonitor(self.settings)
         self.installer = SystemInstaller(self.settings, notifier=self.notifications)
-        self.auth = AuthManager(self.settings)
+        self.auth = AuthManager(self.settings)  # قديم: الحسابات المحلية — لم تعد تُستخدم في مسار الدخول
+        # لوحة الأم: مصادقة/مزامنة/تحديثات/تراخيص/تتبّع/تحكم (بلا شبكة عند الإنشاء)
+        self.panel = PanelService(self.settings)
         self.tasks = TaskManager()
         self.current_user: dict = {}
 
@@ -97,3 +104,5 @@ class AppContext:
 
 
 __all__ = ["AppContext"]
+
+# ==== End of file — © Yousef Alhamzy (يوسف الحمزي) — Faster-PC ====
