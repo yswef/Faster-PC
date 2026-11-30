@@ -88,4 +88,7 @@ def test_summary_counts(settings):
 def test_list_running_apps_returns_current_process(settings):
     protection = _manager(settings)
     apps = protection.list_running_apps(include_system=True)
-    assert any(app["name"].lower().startswith("python") for app in apps)
+    # المطابقة بالمعرّف (PID) لا بالاسم: اسم العملية الحالية يعتمد على طريقة تشغيل
+    # pytest (python / python -m pytest / pytest / pytest.exe)، وعلى لينكس يكون "pytest"
+    # عند التشغيل عبر السكربت المباشر — لذلك كان شرط "يبدأ بـ python" يفشل في CI.
+    assert any(app["pid"] == os.getpid() for app in apps)

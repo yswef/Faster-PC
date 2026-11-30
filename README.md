@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version" src="https://img.shields.io/badge/version-2.0.0-27ae60">
+  <img alt="Version" src="https://img.shields.io/badge/version-2.1.0-27ae60">
   <img alt="Platform" src="https://img.shields.io/badge/platform-Windows%2010%20%7C%2011-4a90e2">
   <img alt="Python" src="https://img.shields.io/badge/python-3.11%2B-3776ab">
   <img alt="License" src="https://img.shields.io/badge/license-Proprietary-e74c3c">
@@ -29,11 +29,25 @@
 
 ### أهم المزايا
 
-**التثبيت والإعداد الأولي (جديد)**
-- معالج إعداد أولي يظهر عند أول تشغيل: إنشاء حساب المدير، اختيار البرامج المحمية،
-  إنشاء اختصار سطح المكتب وقائمة ابدأ، تسجيل التشغيل مع ويندوز، واستثناءات Defender.
+**التثبيت والدخول**
+- حساب مدير افتراضي يُنشأ تلقائيًا عند أول تشغيل: `yswef` / `yswef1234`، مع زر "إنشاء حساب
+  جديد" في شاشة الدخول.
+- مثبّت رسمي `Faster-PC-Setup.exe` (Inno Setup) يُبنى تلقائيًا مع كل إصدار، أو ملف تنفيذي
+  واحد `FasterPC.exe` يعمل مباشرة.
+- التثبيت من داخل البرنامج (الإعدادات): اختصار سطح المكتب وقائمة ابدأ، تسجيل التشغيل مع
+  ويندوز، واستثناءات Defender (اختيارية).
 - أيقونة البرنامج الرسمية تظهر في الاختصار وشريط المهام ونافذة البرنامج.
 - وضع محمول (Portable): ضع ملف `portable.flag` بجانب البرنامج فتُكتب كل البيانات بجانبه.
+
+**دليل التطبيقات وتقارير PDF (جديد في 2.1)**
+- جدول العمليات يعرض الاسم الودود، الاسم الفعلي، الأيقونة، ومستوى الخطورة لكل عملية
+  (`svchost`، `lsass`، `dwm`... حرجة للنظام)، مع وصف وظيفي عند اختيار أي تطبيق.
+- جدول الخدمات يعرض اسمًا ودودًا ووصفًا ومستوى خطورة لكل خدمة معروفة.
+- تصدير تقارير PDF عربية احترافية (العمليات والخدمات، أو ملخص أي تبويب مع آخر العمليات).
+
+**حماية أوسع من الشاشة الزرقاء (جديد في 2.1)**
+- قائمة العمليات المحمية دائمًا توسّعت لتشمل `svchost` و`sihost` و`taskhostw` و`audiodg`
+  و`conhost` و`wmiprvse` و`msmpeng` و`spoolsv` و`ctfmon` و`trustedinstaller` وغيرها.
 
 **تشغيل صامت تمامًا (جديد)**
 - لا تظهر أي نوافذ `cmd` أو PowerShell أبدًا — لا عند التشغيل ولا أثناء تنفيذ الأوامر
@@ -100,22 +114,30 @@ pip install -r requirements.txt
 python main.py
 ```
 
-- أول تشغيل: يظهر معالج الإعداد.
+- أول تشغيل: سجّل الدخول بحساب المدير الافتراضي `yswef` / `yswef1234` (أو أنشئ حسابًا من زر
+  "إنشاء حساب جديد" في شاشة الدخول).
 - يفضَّل تشغيل البرنامج كمسؤول (Administrator) لتفعيل كل الميزات (الخدمات، SFC/DISM،
   نقطة الاستعادة، بعض تحسينات الريجستري). البرنامج يوضح دائمًا متى تكون الصلاحيات ناقصة.
 
 ### بناء نسخة تنفيذية
 
 **الطريقة الأسهل (ويندوز):** دبل-كلك على `build_exe.bat` → ينتج `dist\FasterPC.exe`
-مع ملفات التثبيت.
+مع ملفات التثبيت. ولإنشاء المثبّت `dist\Faster-PC-Setup.exe` (يتطلب [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```bat
+iscc packaging\installer.iss
+```
+
+(بناء GitHub Actions ينفّذ هذه الخطوة تلقائيًا مع كل إصدار.)
 
 للتثبيت بعد البناء:
-- `dist\install.vbs` — **تثبيت صامت تمامًا بدون أي نافذة** (الأفضل).
+- `dist\Faster-PC-Setup.exe` — مثبّت قياسي لويندوز (اختصارات + إزالة تثبيت من "البرامج").
+- `dist\install.vbs` — **تثبيت صامت تمامًا بدون أي نافذة**.
 - `dist\install.bat` — تثبيت مع رسائل تقدم واضحة في نافذة الأوامر.
 
 وكلاهما ينسخ البرنامج إلى `%LOCALAPPDATA%\Programs\Faster PC`، وينشئ اختصار سطح
-المكتب وقائمة ابدأ بالأيقونة الرسمية، ويشغّل البرنامج لإكمال الإعداد الأولي.
-بديل ثالث: شغّل `FasterPC.exe` مباشرة، فمعالج الإعداد ينشئ الاختصارات بنفسه.
+المكتب وقائمة ابدأ بالأيقونة الرسمية، ثم يشغّل البرنامج.
+بديل ثالث: شغّل `FasterPC.exe` مباشرة، وأنشئ الاختصارات والتشغيل مع ويندوز من الإعدادات.
 
 **يدويًا:**
 
@@ -177,7 +199,7 @@ src/core/
   results.py                ActionResult الموحّد
 src/gui/
   app.py                    التشغيل، نسخة واحدة، الأيقونة، معالجة الأخطاء الفادحة
-  setup_wizard.py           معالج الإعداد الأولي
+  setup_wizard.py           معالج الإعداد الأولي (غير مستخدم في مسار التشغيل الحالي)
   login_window.py           الدخول (مع قفل مؤقت بعد محاولات خاطئة)
   main_window.py            التبويبات، اللوحات، شريط المهام، المهام الخلفية
   settings_window.py        كل الإعدادات
@@ -221,11 +243,26 @@ journal and protection layers that prevent closing important apps or destabilizi
 
 ### Highlights
 
-**Setup & installation (new)**
-- First-run wizard: create the admin account, pick apps to protect, create desktop &
-  Start Menu shortcuts, register run-with-Windows, and add optional Defender exclusions.
+**Setup & sign-in**
+- A default admin account is created automatically on first launch: `yswef` / `yswef1234`; more
+  accounts can be created from the sign-in screen.
+- An official `Faster-PC-Setup.exe` installer (Inno Setup) is built with every release, or run the
+  single-file `FasterPC.exe` directly.
+- In-app install (Settings): desktop & Start Menu shortcuts, run with Windows, and optional
+  Defender exclusions.
 - The official app icon appears in shortcuts, the taskbar, and the app window.
 - Portable mode: drop a `portable.flag` file next to the executable to keep all data local.
+
+**App catalog & PDF reports (new in 2.1)**
+- The process table shows a friendly name, the real executable name, its icon, and a risk level
+  for every process (`svchost`, `lsass`, `dwm`... are system-critical), plus a description when a
+  process is selected.
+- The services table shows a friendly name, description, and risk level for known services.
+- Professional Arabic PDF reports (processes & services, or a per-tab summary with recent activity).
+
+**Wider BSOD protection (new in 2.1)**
+- The always-protected process list now also covers `svchost`, `sihost`, `taskhostw`, `audiodg`,
+  `conhost`, `wmiprvse`, `msmpeng`, `spoolsv`, `ctfmon`, `trustedinstaller` and more.
 
 **Fully silent operation (new)**
 - No `cmd`/PowerShell windows ever appear — not at launch and not while running commands
@@ -291,7 +328,8 @@ python main.py
 ```
 
 Run as Administrator for full functionality (services, SFC/DISM, restore points, some
-registry tweaks). The app always tells you when elevation is missing.
+registry tweaks). The app always tells you when elevation is missing. Sign in with the default
+admin `yswef` / `yswef1234`, or create a new account from the sign-in screen.
 
 ### Building
 
@@ -303,7 +341,8 @@ pyinstaller --noconfirm --clean faster_pc.spec
 On Windows you can simply double-click `build_exe.bat`, then run `dist\install.vbs` for a
 completely silent install (or `dist\install.bat` to see progress). Both copy the app to
 `%LOCALAPPDATA%\Programs\Faster PC` and create desktop/Start Menu shortcuts with the
-official icon.
+official icon. To also build the `dist\Faster-PC-Setup.exe` installer run
+`iscc packaging\installer.iss` (needs Inno Setup 6; GitHub Actions does it for every release).
 
 ### Notes
 

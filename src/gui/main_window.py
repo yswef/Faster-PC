@@ -1014,7 +1014,9 @@ class MainWindow(QMainWindow):
             actual_short = raw_name[:-4] if raw_name.lower().endswith(".exe") else raw_name
             friendly_item = QTableWidgetItem(info["friendly_name"])
             exe_path = p.get("exe") or ""
-            if exe_path:
+            # جلب الأيقونة عبر مسار شبكي (UNC) قد يحجب خيط الواجهة لثوانٍ إذا كان المشاركة
+            # غير متاحة — نكتفي بالاسم بدون أيقونة في هذه الحالة.
+            if exe_path and not exe_path.startswith(("\\\\", "//")):
                 try:
                     icon = icon_provider.icon(QFileInfo(exe_path))
                     if not icon.isNull():

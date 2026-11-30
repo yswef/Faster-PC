@@ -1,10 +1,14 @@
 name: Build Windows executable
 
 # يبني FasterPC.exe على ويندوز ويرفعه كمخرج قابل للتنزيل والتشغيل مباشرة.
-# يعمل يدويًا من تبويب Actions (Run workflow)، أو تلقائيًا عند إنشاء إصدار (tag يبدأ بـ v).
+# يعمل تلقائيًا على طلبات الدمج (pull_request) للتحقق من سلامة البناء كاملًا،
+# أو يدويًا من تبويب Actions (Run workflow)، أو تلقائيًا عند إنشاء إصدار (tag يبدأ بـ v)
+# وفي هذه الحالة يُرفق الملف التنفيذي والمثبّت بالإصدار.
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   push:
     tags:
       - "v*"
@@ -50,9 +54,16 @@ jobs:
           copy LICENSE dist\LICENSE
 
       - name: Build Setup.exe with Inno Setup
-        shell: cmd
+        # Inno Setup (ISCC) comes preinstalled on windows-latest. The step fails loudly if the
+        # installer cannot be compiled — the Setup.exe is part of the artifact and the release.
+        shell: pwsh
         run: |
-          iscc packaging\installer.iss || echo "Inno Setup skipped if dist/Faster PC folder missing"
+          $isccPath = (Get-Command iscc -ErrorAction SilentlyContinue).Source
+          if (-not $isccPath) { $isccPath = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe' }
+          if (-not (Test-Path $isccPath)) { throw 'Inno Setup (ISCC.exe) not found on the runner.' }
+          & $isccPath packaging\installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup compile failed with exit code $LASTEXITCODE." }
+          if (-not (Test-Path dist\Faster-PC-Setup.exe)) { throw 'dist\Faster-PC-Setup.exe was not produced.' }
 
       - name: Upload build artifact
         uses: actions/upload-artifact@v4

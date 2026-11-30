@@ -6,5 +6,6 @@ rem  يبقي: ملفات الإعدادات والسجلات (يمكن حذفه
 rem        %LOCALAPPDATA%\FasterPC إن رغبت).
 rem ============================================================
 setlocal EnableExtensions
+chcp 65001 >nul
 powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0uninstall.ps1" %*
 endlocal
