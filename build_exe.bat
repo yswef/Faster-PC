@@ -5,6 +5,7 @@ rem  التشغيل: دبل-كلك على هذا الملف فقط.
 rem  النتيجة: dist\FasterPC.exe + dist\install.bat
 rem ============================================================
 setlocal EnableExtensions
+chcp 65001 >nul
 cd /d "%~dp0"
 
 echo [1/4] التحقق من بايثون...
@@ -44,12 +45,24 @@ copy /y "packaging\install.vbs" "dist\install.vbs" >nul 2>nul
 copy /y "packaging\uninstall.vbs" "dist\uninstall.vbs" >nul 2>nul
 if exist "LICENSE" copy /y "LICENSE" "dist\LICENSE" >nul 2>nul
 
+rem -- مثبّت Faster-PC-Setup.exe (Inno Setup) إذا كان مثبّتًا --
+where iscc >nul 2>nul
+if errorlevel 1 (
+    echo [تنبيه] Inno Setup غير مثبت؛ تخطّي بناء المثبّت Faster-PC-Setup.exe.
+    echo         ثبّته من https://jrsoftware.org/isinfo.php ثم شغّل: iscc packaging\installer.iss
+) else (
+    echo بناء المثبّت Faster-PC-Setup.exe ...
+    iscc packaging\installer.iss
+    if errorlevel 1 echo [تنبيه] تعذر بناء المثبّت — راجع الرسائل أعلاه.
+)
+
 echo.
 echo ============================================================
 echo  تم البناء بنجاح:
 echo    dist\FasterPC.exe      (البرنامج — يعمل صامتًا وبدون cmd)
 echo    dist\install.bat       (يثبّت البرنامج + اختصار سطح المكتب)
 echo    dist\install.vbs       (تثبيت صامت تمامًا بدون أي نافذة)
+echo    dist\Faster-PC-Setup.exe  (المثبّت — إذا كان Inno Setup مثبّتًا)
 echo ============================================================
 echo.
 pause
