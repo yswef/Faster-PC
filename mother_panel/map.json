@@ -1,0 +1,54 @@
+{
+  "_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC — app_id 13",
+  "app_id": 13,
+  "app_key": "faster_pc",
+  "type": "desktop",
+  "steps": [
+    {
+      "order": 1,
+      "action": "register_app_data",
+      "source": "app.json",
+      "target_table": "boards",
+      "note": "تحديث بيانات التطبيق app_id=13 (الاسم، الوصف، الوسوم، الإصدار، الأيقونة، التوثيق)."
+    },
+    {
+      "order": 2,
+      "action": "apply_settings",
+      "source": "settings.json",
+      "target_table": "app_settings_kv",
+      "note": "ضبط الإعدادات الافتراضية للتطبيق بنطاق app_id=13 (github_enabled=false، licenses_enabled=false)."
+    },
+    {
+      "order": 3,
+      "action": "register_requirements",
+      "source": "requirements.json",
+      "target_table": "app_requirements",
+      "note": "تسجيل المتطلبات (يشمل developer_email بحالة missing وأولوية high)."
+    },
+    {
+      "order": 4,
+      "action": "set_min_version",
+      "source": "min_version.json",
+      "target_table": "releases",
+      "note": "تحديد min_version=2.1.0 لقناة stable."
+    },
+    {
+      "order": 5,
+      "action": "verify",
+      "endpoint": "GET /api/v1/status",
+      "headers": {
+        "X-App-Token": "<APP_TOKEN>",
+        "X-App-Id": "13",
+        "X-Req-Id": "<UUID>"
+      },
+      "expected": {
+        "ok": true,
+        "app_id": 13,
+        "settings.requires_login": true,
+        "settings.github_enabled": false
+      },
+      "note": "التحقق من استجابة status بالـ JSON الصحيح ونطاق app_id=13."
+    }
+  ],
+  "_end_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC"
+}

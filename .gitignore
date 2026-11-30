@@ -28,6 +28,11 @@ changes.json
 logs/
 portable.flag
 
+# لوحة الأم (Mother Panel): إعدادات الاتصال والجلسة — محلية ولا تُرفع أبدًا
+panel.json
+panel_session.json
+mother_panel/dist/
+
 # معاينات الواجهة (أداة المطور)
 .preview/
 
