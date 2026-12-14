@@ -1,0 +1,31 @@
+{
+  "_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC — app_id 13",
+  "app_id": 13,
+  "app_key": "faster_pc",
+  "name": "Faster-PC",
+  "display_name": "Faster PC",
+  "version": "2.1.0",
+  "type": "desktop",
+  "platform": "windows",
+  "description": "أداة سطح مكتب لتحسين وتنظيف وإصلاح ومراقبة نظام ويندوز بواجهة عربية داكنة، متصلة بلوحة الأم لإدارة الحسابات والمزامنة والتحديثات.",
+  "tags": [
+    "windows",
+    "desktop",
+    "optimizer",
+    "cleaner",
+    "monitor",
+    "repair",
+    "pyside6",
+    "arabic"
+  ],
+  "icon": "assets/icon.png",
+  "docs": "README.md",
+  "repo_url": "https://github.com/yswef/Faster-PC",
+  "developer": {
+    "name": "يوسف الحمزي",
+    "name_en": "Yousef Alhamzy",
+    "email": "",
+    "url": "https://github.com/yswef"
+  },
+  "_end_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC"
+}

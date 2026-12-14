@@ -30,8 +30,8 @@
 ### أهم المزايا
 
 **التثبيت والدخول**
-- حساب مدير افتراضي يُنشأ تلقائيًا عند أول تشغيل: `yswef` / `yswef1234`، مع زر "إنشاء حساب
-  جديد" في شاشة الدخول.
+- **تسجيل دخول إلزامي عبر «لوحة الأم»** (حساب واحد لكل تطبيق، `is_admin` من الخادم، نفس الحساب
+  يعمل على كل أجهزتك) مع زر "إنشاء حساب جديد" في شاشة الدخول — انظر قسم «الاتصال بلوحة الأم».
 - مثبّت رسمي `Faster-PC-Setup.exe` (Inno Setup) يُبنى تلقائيًا مع كل إصدار، أو ملف تنفيذي
   واحد `FasterPC.exe` يعمل مباشرة.
 - التثبيت من داخل البرنامج (الإعدادات): اختصار سطح المكتب وقائمة ابدأ، تسجيل التشغيل مع
@@ -106,6 +106,8 @@
 - تشغيل نسخة واحدة فقط، وينشط النافذة الموجودة عند إعادة الفتح.
 - بقاء البرنامج في شريط المهام عند إغلاق النافذة (اختياري) مع أيقونة وقائمة سريعة.
 - مركز تنبيهات داخل البرنامج + تنبيهات شريط المهام.
+- تبويب «تطبيقات أخرى» ببطاقات التطبيقات الشقيقة من لوحة الأم، وتبويب «لوحة التحكم» للأدمن
+  (إحصاءات، مستخدمون، أجهزة، إصدارات، إعدادات، متطلبات).
 
 ### التشغيل
 
@@ -114,8 +116,8 @@ pip install -r requirements.txt
 python main.py
 ```
 
-- أول تشغيل: سجّل الدخول بحساب المدير الافتراضي `yswef` / `yswef1234` (أو أنشئ حسابًا من زر
-  "إنشاء حساب جديد" في شاشة الدخول).
+- أول تشغيل: أدخل رابط لوحة الأم وتوكن التطبيق (X-App-Token) مرة واحدة في شاشة الدخول، ثم سجّل
+  الدخول بحسابك (أو أنشئ حسابًا من زر "إنشاء حساب جديد").
 - يفضَّل تشغيل البرنامج كمسؤول (Administrator) لتفعيل كل الميزات (الخدمات، SFC/DISM،
   نقطة الاستعادة، بعض تحسينات الريجستري). البرنامج يوضح دائمًا متى تكون الصلاحيات ناقصة.
 
@@ -168,7 +170,7 @@ pyinstaller --noconfirm --clean faster_pc.spec
 
 ```bash
 pip install -r requirements-dev.txt
-pytest            # 55+ اختبارًا للوحدات الأساسية (إعدادات، حماية، تنظيف، سجل، مراقبة)
+pytest            # 89 اختبارًا للوحدات (إعدادات، حماية، تنظيف، سجل، مراقبة، ولوحة الأم)
 ruff check .      # فحص التنسيق والأخطاء الشائعة
 ```
 
@@ -223,6 +225,26 @@ docs/docs.html              التوثيق الكامل (مستخدم + مطوّ
   هذا خط ثابت في المشروع.
 - كل عملية تلمس النظام تحترم الوضع التجريبي، ومعظمها قابل للتراجع.
 
+### الاتصال بلوحة الأم (Mother Panel — app_id 13)
+
+التطبيق يعمل **دائمًا أونلاين** عبر بوابة الـ API في لوحة الأم (`/api/v1`، JSON فقط):
+تسجيل الدخول، الجلسات، المزامنة بين الأجهزة، فحص التحديثات، التراخيص، المقاييس، ولوحة الإدارة.
+
+| الغرض | نقطة الـ API |
+|---|---|
+| حالة التطبيق + الإعدادات + التطبيقات الشقيقة | `status` |
+| إنشاء حساب / دخول / جلسة / خروج | `auth/register` · `auth/login` · `auth/session` · `auth/logout` |
+| مزامنة الإعدادات (دفع/سحب + كشف تعارض) | `sync` |
+| تحديث كامل/فرعي + `min_version` | `releases/check` |
+| الترخيص | `licenses/verify` · `licenses/activate` |
+| مقاييس خفيفة بلا بيانات شخصية | `telemetry` |
+| لوحة الإدارة (للأدمن فقط) | `control` |
+
+- إعدادات الاتصال تُحفظ محليًا في `%LOCALAPPDATA%\FasterPC\panel.json` (أو من متغيري البيئة
+  `FASTERPC_PANEL_URL` / `FASTERPC_PANEL_TOKEN`) ولا تدخل المستودع أبدًا.
+- عقد الـ API الكامل والجداول المستخدمة ومتطلبات التثبيت في
+  [`mother_panel/MOTHER_PANEL_HANDOFF.md`](mother_panel/MOTHER_PANEL_HANDOFF.md).
+
 ### الترخيص
 
 هذا المشروع مملوك ومحمي بحقوق النشر — راجع ملف [LICENSE](LICENSE).
@@ -244,8 +266,8 @@ journal and protection layers that prevent closing important apps or destabilizi
 ### Highlights
 
 **Setup & sign-in**
-- A default admin account is created automatically on first launch: `yswef` / `yswef1234`; more
-  accounts can be created from the sign-in screen.
+- **Mandatory sign-in through the Mother Panel** (one account per app, `is_admin` comes from the
+  server, the same account works on every device) with a "create account" button on the sign-in screen.
 - An official `Faster-PC-Setup.exe` installer (Inno Setup) is built with every release, or run the
   single-file `FasterPC.exe` directly.
 - In-app install (Settings): desktop & Start Menu shortcuts, run with Windows, and optional
@@ -319,6 +341,8 @@ journal and protection layers that prevent closing important apps or destabilizi
 - Single-instance: re-launching activates the existing window.
 - Optional minimize-to-tray on close, with tray icon and quick actions.
 - In-app notification center + Windows tray toasts.
+- "Other apps" tab with sibling-app cards from the Mother Panel, and an admin-only "Control panel"
+  tab (overview, users, devices, releases, settings, requirements).
 
 ### Getting started
 
@@ -328,8 +352,8 @@ python main.py
 ```
 
 Run as Administrator for full functionality (services, SFC/DISM, restore points, some
-registry tweaks). The app always tells you when elevation is missing. Sign in with the default
-admin `yswef` / `yswef1234`, or create a new account from the sign-in screen.
+registry tweaks). The app always tells you when elevation is missing. On first launch enter the
+Mother Panel URL and the app token (X-App-Token) once, then sign in (or create an account).
 
 ### Building
 
@@ -351,6 +375,15 @@ official icon. To also build the `dist\Faster-PC-Setup.exe` installer run
   signing is the proper fix when distributing publicly.
 - This project contains no code that extracts, decrypts, or exports credentials stored by
   browsers or other applications. That is a permanent project boundary.
+
+### Mother Panel (app_id 13)
+
+The app is always online through the Mother Panel API gateway (`/api/v1`, JSON only): sign-in,
+sessions, cross-device settings sync, update checks, licenses, lightweight telemetry, and the admin
+panel. Connection settings live locally in `%LOCALAPPDATA%\FasterPC\panel.json` (or the
+`FASTERPC_PANEL_URL` / `FASTERPC_PANEL_TOKEN` environment variables) and never in the repository.
+The full API contract, tables and install requirements are in
+[`mother_panel/MOTHER_PANEL_HANDOFF.md`](mother_panel/MOTHER_PANEL_HANDOFF.md).
 
 ### License
 

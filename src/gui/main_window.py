@@ -1,3 +1,7 @@
+# ============================================================
+#  © Yousef Alhamzy (يوسف الحمزي) — Faster-PC — Mother Panel integration
+#  file: src/gui/main_window.py  |  app_id (boards.id): 13
+# ============================================================
 """
 النافذة الرئيسية — كل تبويبات البرنامج وإدارة المهام والأيقونة ومركز التنبيهات.
 
@@ -18,9 +22,7 @@ from PySide6.QtGui import QAction, QIcon
 from PySide6.QtWidgets import (
     QAbstractItemView,
     QCheckBox,
-    QComboBox,
     QFileDialog,
-    QFormLayout,
     QFrame,
     QGridLayout,
     QGroupBox,
@@ -28,7 +30,6 @@ from PySide6.QtWidgets import (
     QHeaderView,
     QInputDialog,
     QLabel,
-    QLineEdit,
     QListWidget,
     QMainWindow,
     QMenu,
@@ -48,6 +49,7 @@ from PySide6.QtWidgets import (
 from src.core.app_catalog import get_process_info, get_service_info
 from src.core.app_context import AppContext
 from src.core.results import ActionResult
+from src.gui.admin_panel import AdminPanelTab
 from src.gui.dialogs import (
     AboutDialog,
     ConfirmDialog,
@@ -55,6 +57,7 @@ from src.gui.dialogs import (
     ProtectionPickerDialog,
     TextReportDialog,
 )
+from src.gui.other_apps import OtherAppsTab
 from src.gui.settings_window import SettingsWindow
 from src.gui.theme import COLORS, stylesheet
 from src.gui.widgets import Card, SectionHeader, StatCard, ToastManager  # noqa: F401
@@ -133,8 +136,10 @@ class MainWindow(QMainWindow):
         self.tabs.addTab(self._tab_health(), "الأعطال والصحة")
         self.tabs.addTab(self._tab_journal(), "سجل التغييرات")
         self.tabs.addTab(self._tab_logs(), "سجل العمليات")
+        # لوحة الأم: إدارة التطبيق للأدمن (is_admin=1 من app_users) والتطبيقات الشقيقة للجميع
         if self.is_admin_role:
-            self.tabs.addTab(self._tab_users(), "المستخدمون")
+            self.tabs.addTab(AdminPanelTab(self.ctx), "لوحة التحكم")
+        self.tabs.addTab(OtherAppsTab(self.ctx), "تطبيقات أخرى")
         root.addWidget(self.tabs, 1)
 
         root.addWidget(self._build_bottom_bar())
@@ -691,41 +696,6 @@ class MainWindow(QMainWindow):
         logging.getLogger().addHandler(handler)
         logging.getLogger().setLevel(logging.INFO)
         logger.info("بدأت جلسة جديدة للمستخدم %s.", self.current_user["username"])
-        return page
-
-    def _tab_users(self) -> QWidget:
-        page = QWidget()
-        layout = QVBoxLayout(page)
-        layout.addWidget(QLabel("إدارة حسابات البرنامج (محلية، مشفّرة، ولا تُرسل لأي مكان)."))
-
-        self.users_list = QListWidget()
-        layout.addWidget(self.users_list, 1)
-
-        form_box = Card("إضافة مستخدم")
-        form = QFormLayout()
-        self.new_username = QLineEdit()
-        self.new_password = QLineEdit()
-        self.new_password.setEchoMode(QLineEdit.Password)
-        self.new_role = QComboBox()
-        self.new_role.addItems(["user", "admin"])
-        form.addRow("اسم المستخدم:", self.new_username)
-        form.addRow("كلمة المرور:", self.new_password)
-        form.addRow("الدور:", self.new_role)
-        form_box.add_layout(form)
-
-        row = QHBoxLayout()
-        btn_add = QPushButton("إضافة")
-        btn_add.setObjectName("primaryButton")
-        btn_add.clicked.connect(self.add_user)
-        row.addWidget(btn_add)
-        btn_remove = QPushButton("حذف المحدد")
-        btn_remove.clicked.connect(self.remove_user)
-        row.addWidget(btn_remove)
-        row.addStretch()
-        form_box.add_layout(row)
-        layout.addWidget(form_box)
-
-        self.refresh_users()
         return page
 
     # ==================================================================
@@ -1498,47 +1468,6 @@ class MainWindow(QMainWindow):
             QMessageBox.information(self, "السجلات", f"مجلد السجلات: {folder}\n({exc})")
 
     # ==================================================================
-    # المستخدمون
-    # ==================================================================
-    def refresh_users(self) -> None:
-        self.users_list.clear()
-        for user in self.ctx.auth.list_users():
-            self.users_list.addItem(
-                f"{user.get('username')} — {'مدير' if user.get('role') == 'admin' else 'مستخدم'}"
-            )
-
-    def add_user(self) -> None:
-        username = self.new_username.text().strip()
-        password = self.new_password.text()
-        role = self.new_role.currentText()
-        try:
-            self.ctx.auth.create_user(username, password, role=role)
-        except Exception as exc:
-            QMessageBox.warning(self, "تعذر الإضافة", str(exc))
-            return
-        self.new_username.clear()
-        self.new_password.clear()
-        self.ctx.notifications.success("مستخدم جديد", f"أُنشئ الحساب {username} ({role}).")
-        self.refresh_users()
-
-    def remove_user(self) -> None:
-        item = self.users_list.currentItem()
-        if item is None:
-            return
-        username = item.text().split(" — ")[0]
-        if username == self.current_user.get("username"):
-            QMessageBox.warning(self, "غير مسموح", "لا يمكنك حذف الحساب الذي تستخدمه الآن.")
-            return
-        dialog = ConfirmDialog("حذف مستخدم", f"سيتم حذف الحساب {username} نهائيًا.", confirm_text="حذف", parent=self)
-        if dialog.exec() != ConfirmDialog.Accepted:
-            return
-        if self.ctx.auth.delete_user(username):
-            self.ctx.notifications.info("حذف مستخدم", f"حُذف الحساب {username}.")
-            self.refresh_users()
-        else:
-            QMessageBox.warning(self, "تعذر الحذف", "لا يمكن حذف آخر حساب مدير في البرنامج.")
-
-    # ==================================================================
     # الإعدادات والتوثيق والتنبيهات
     # ==================================================================
     def open_settings(self) -> None:
@@ -1690,3 +1619,5 @@ def psutil_free(mount: str) -> int:
 
 
 __all__ = ["MainWindow", "load_app_icon"]
+
+# ==== End of file — © Yousef Alhamzy (يوسف الحمزي) — Faster-PC ====

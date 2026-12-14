@@ -1,0 +1,13 @@
+{
+  "_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC — app_id 13",
+  "app_id": 13,
+  "settings": {
+    "requires_login": true,
+    "sync_enabled": true,
+    "telemetry_enabled": true,
+    "licenses_enabled": false,
+    "update_channel": "stable",
+    "github_enabled": false
+  },
+  "_end_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC"
+}

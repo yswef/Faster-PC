@@ -1,0 +1,31 @@
+{
+  "_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC — app_id 13",
+  "app_id": 13,
+  "requirements": [
+    {
+      "category": "info",
+      "priority": "high",
+      "status": "missing",
+      "key": "developer_email",
+      "label": "البريد الإلكتروني للمطوّر (DEVELOPER_EMAIL)",
+      "note": "غير متاح وقت التسليم؛ يُستكمل من المطوّر في لوحة الأم وفي src/panel/identity.py."
+    },
+    {
+      "category": "icons",
+      "priority": "medium",
+      "status": "provided",
+      "key": "app_icon",
+      "label": "أيقونة التطبيق لبطاقة لوحة الأم",
+      "note": "موجودة في assets/icon.png و assets/icon.ico."
+    },
+    {
+      "category": "api",
+      "priority": "critical",
+      "status": "provided",
+      "key": "mother_panel_gateway",
+      "label": "بوابة API لوحة الأم (/api/v1)",
+      "note": "يعتمد التطبيق على status و auth/* و sync و releases/check و licenses/* و telemetry و control."
+    }
+  ],
+  "_end_signature": "© Yousef Alhamzy (يوسف الحمزي) — Faster-PC"
+}

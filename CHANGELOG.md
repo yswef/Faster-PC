@@ -4,6 +4,36 @@
 الصيغة مبنية على [Keep a Changelog](https://keepachangelog.com/)، والإصدارات تتبع
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased] — الاندماج مع «لوحة الأم» (Mother Panel، app_id 13)
+
+### أُضيف
+- **حزمة `src/panel/`**: عميل بوابة `/api/v1` (JSON فقط، `X-App-Token` + `X-App-Id: 13` +
+  `X-Req-Id` لكل طلب + `Authorization: Bearer`) يغطي status · auth/register · auth/login ·
+  auth/session · auth/logout · sync · releases/check · licenses/verify · licenses/activate ·
+  telemetry · control — بلا أي وصول مباشر لقاعدة البيانات.
+- **تسجيل دخول إلزامي عبر لوحة الأم** (`PanelLoginWindow`) بدل الحسابات المحلية: نفس الحساب يعمل
+  على أي جهاز، `is_admin` يأتي من `app_users.is_admin` فقط، الجلسة المحفوظة تُتحقق تلقائيًا،
+  وإنشاء حساب من الشاشة نفسها. عند أول تشغيل تُحفظ إعدادات الاتصال (الرابط + التوكن) في
+  `panel.json` محليًا ولا تدخل المستودع.
+- **مزامنة الإعدادات بين الأجهزة** (sync push/pull مع `sync_version` وكشف التعارض؛ server-wins)
+  لتفضيلات المستخدم فقط — الحسابات والاختصارات لا تُزامَن.
+- **فحص التحديثات** عبر `releases/check` (full/sub/min_version) مع تنبيه وتحديث إجباري.
+- **تراخيص** (verify/activate) — تُفعَّل فقط إذا سمح بها خادم اللوحة (`licenses_enabled`).
+- **تتبّع خفيف** (telemetry) بلا بيانات شخصية، يمكن إيقافه محليًا، ويتوقف إذا عطّله الخادم.
+- **تبويب «لوحة التحكم»** للأدمن (نظرة عامة/مستخدمون/أجهزة/إصدارات/إعدادات/متطلبات من `control`)
+  وتبويب **«تطبيقات أخرى»** ببطاقات التطبيقات الشقيقة من `status`.
+- **حزمة تثبيت للوحة الأم** `mother_panel/` (app.json، map.json بخطوة Verify، لوحة ويب ثابتة
+  JSON-only، requirements.json، MOTHER_PANEL_HANDOFF.md، build_zip.py).
+
+### تغيّر
+- تبويب «المستخدمون» المحلي أُزيل من الواجهة (إدارة الحسابات تتم في لوحة الأم)؛
+  `src/utils/auth.py` و`src/gui/login_window.py` بقيا ككود قديم غير مستخدم في مسار التشغيل.
+- لم يعد يُنشأ حساب أدمن افتراضي محلي (`ensure_default_admin`) — الصلاحيات من اللوحة الأم.
+
+### الأمان
+- لا توكنات في الكود أو المستودع أو السجلات؛ `PanelConfig.__repr__` يعرض التوكن مقنّعًا.
+- كل استدعاء API يحمل `X-Req-Id` فريدًا ليُسجَّل في `audit_log`/`sync_log` في اللوحة الأم.
+
 ## [2.1.0] — 2026-11-25
 
 إصدار 2.1: دليل تطبيقات وخدمات بمستويات خطورة، تقارير PDF، حماية أوسع من الشاشة الزرقاء،
